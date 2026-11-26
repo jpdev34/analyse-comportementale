@@ -3,7 +3,7 @@
    Données personnelles : localStorage, une entrée par profil, jamais touchées par une mise à jour. */
 (function () {
   'use strict';
-  var APP_VERSION = '2.4.0';
+  var APP_VERSION = '2.4.1';
   /* Réglages de publication : à remplir une fois l'adresse en ligne connue. */
   var SITE = { url: 'https://jpdev34.github.io/analyse-comportementale/', editeur: 'JPdev34', contact: 'jptdev34@gmail.com', qr: true, dons: 'https://ko-fi.com/jpdev34', autres: [] };
   var AVIS_KEY = 'acpf-avis';
@@ -167,7 +167,7 @@
   function card(href, eyebrow, title, text) { return '<a class="card" href="' + href + '"><span class="num">' + esc(eyebrow) + '</span><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></a>'; }
 
   function vModules() {
-    var html = '<header class="stack"><div class="eyebrow">Parcours complet</div><h1>Les modules</h1><p class="lead">12 modules répartis sur 25 semaines, à raison de 5 séances de 30 minutes par semaine. Deux ateliers complémentaires prolongent les modules 1 et 10.</p></header>';
+    var html = '<header class="stack"><div class="eyebrow">Parcours complet</div><h1>Les modules</h1><p class="lead">12 modules répartis sur 25 semaines. Chaque semaine compte 5 séances, du lundi au vendredi, et chaque séance dure environ 30 minutes. Deux ateliers complémentaires prolongent les modules 1 et 10.</p></header>';
     html += slotFilters();
     html += '<div class="grid">';
     D.modules.forEach(function (m) {
@@ -241,7 +241,7 @@
   function vSemaine(w) {
     var W = sem(w); if (!W) return notFound();
     var m = mod(W.module);
-    var html = '<header class="stack"><div class="eyebrow">Module ' + m.num + ' · ' + esc(m.titre) + '</div><h1>' + weekLabel(w) + '</h1><p class="lead">5 séances de 30 minutes, du lundi au vendredi. La séance du vendredi est une étude de cas ou une évaluation.</p></header><ul class="row-list">';
+    var html = '<header class="stack"><div class="eyebrow">Module ' + m.num + ' · ' + esc(m.titre) + '</div><h1>' + weekLabel(w) + '</h1><p class="lead">5 séances par semaine, du lundi au vendredi, d\'environ 30 minutes chacune. La séance du vendredi est une étude de cas ou une évaluation.</p></header><ul class="row-list">';
     W.seances.forEach(function (k) { html += '<li>' + rowSeance(sea(k)) + '</li>'; });
     html += '</ul>';
     html += pagerLinks(w > 1 ? ['#semaine-' + (w - 1), 'Semaine précédente', weekLabel(w - 1)] : null, w < 25 ? ['#semaine-' + (w + 1), 'Semaine suivante', weekLabel(w + 1)] : null);
