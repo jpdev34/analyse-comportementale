@@ -1,0 +1,16 @@
+{
+  "name": "Analyse comportementale · Parcours de formation",
+  "short_name": "Analyse comport.",
+  "description": "Outil de révision du parcours de formation en analyse comportementale.",
+  "lang": "fr",
+  "start_url": "./index.html#accueil",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#16233f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
