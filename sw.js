@@ -1,5 +1,5 @@
 /* Version du cache : à changer à chaque publication pour déclencher la mise à jour. */
-const VERSION = 'acpf-2.3.0';
+const VERSION = 'acpf-2.4.0';
 const SHELL = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest', './data/parcours.json', './data/fiches.json', './data/exercices.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './fonts/fonts.css', './fonts/inter-latin.woff2', './fonts/sourceserif4-latin.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL))); });

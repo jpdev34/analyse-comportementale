@@ -3,15 +3,15 @@
    Données personnelles : localStorage, une entrée par profil, jamais touchées par une mise à jour. */
 (function () {
   'use strict';
-  var APP_VERSION = '2.3.0';
+  var APP_VERSION = '2.4.0';
   /* Réglages de publication : à remplir une fois l'adresse en ligne connue. */
   var SITE = { url: 'https://jpdev34.github.io/analyse-comportementale/', editeur: 'JPdev34', contact: 'jptdev34@gmail.com', qr: true, dons: 'https://ko-fi.com/jpdev34', autres: [] };
   var AVIS_KEY = 'acpf-avis';
   var STORE_KEY = 'acpf-donnees';
   var NAV_KEY = 'acpf-nav';
   var THEME_KEY = 'acpf-theme';
-  var HOST_THEME = document.documentElement.getAttribute('data-theme');
-  function getTheme() { try { var t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+  var HOST_THEME = document.documentElement.hasAttribute('data-theme-app') ? null : document.documentElement.getAttribute('data-theme');
+  function getTheme() { try { var t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'auto' ? t : 'dark'; } catch (e) { return 'dark'; } }
   function applyTheme() {
     var t = getTheme(), root = document.documentElement;
     if (t !== 'auto') root.setAttribute('data-theme', t);
@@ -20,8 +20,8 @@
   }
   applyTheme();
   function themeHtml() {
-    var t = getTheme(), o = [['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']];
-    return '<section class="panel stack" id="theme"><h2>Affichage</h2><p class="small muted">« Automatique » suit le réglage de ton appareil (clair le jour, sombre le soir si ton appareil le fait). Ce choix est enregistré sur cet appareil.</p><div class="seg" role="group" aria-label="Thème de l\'application">' +
+    var t = getTheme(), o = [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']];
+    return '<section class="panel stack" id="theme"><h2>Affichage</h2><p class="small muted">Le thème sombre est utilisé par défaut. « Automatique » suit le réglage de ton appareil. Ce choix est enregistré sur cet appareil.</p><div class="seg" role="group" aria-label="Thème de l\'application">' +
       o.map(function (x) { return '<button type="button" data-theme-set="' + x[0] + '" aria-pressed="' + (t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></section>';
   }
   var D = null, FI = null, FBY = {}, EX = null, EXBY = {}, CAS = {};
@@ -1168,7 +1168,7 @@
     app.querySelectorAll('[data-share]').forEach(function (b) { b.onclick = doShare; });
     app.querySelectorAll('[data-theme-set]').forEach(function (b) { b.onclick = function () {
       var v = b.getAttribute('data-theme-set');
-      try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {}
+      try { localStorage.setItem(THEME_KEY, v); } catch (e) {}
       applyTheme();
       app.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     }; });
