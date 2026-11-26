@@ -3,7 +3,7 @@
    Données personnelles : localStorage, une entrée par profil, jamais touchées par une mise à jour. */
 (function () {
   'use strict';
-  var APP_VERSION = '2.4.1';
+  var APP_VERSION = '2.5.0';
   /* Réglages de publication : à remplir une fois l'adresse en ligne connue. */
   var SITE = { url: 'https://jpdev34.github.io/analyse-comportementale/', editeur: 'JPdev34', contact: 'jptdev34@gmail.com', qr: true, dons: 'https://ko-fi.com/jpdev34', autres: [] };
   var AVIS_KEY = 'acpf-avis';
@@ -160,8 +160,9 @@
       card('#prudence', 'À garder en tête', 'Règles de prudence', 'Les trois règles du plan et le test de transparence.') +
       card('#progression', 'Suivi', 'Ma progression', 'Séances étudiées, à revoir ou maîtrisées.') +
       '</div></section>';
+    html += donBox('accueil');
     html += '<section class="panel tint stack"><div class="eyebrow">Règle n°3</div><h3>' + esc(D.prudence.regles[2].titre) + '</h3><p>' + esc(D.prudence.regles[2].texte) + ' <a href="#prudence">Toutes les règles</a></p></section>';
-    html += '<p class="small muted foot-links"><a href="#a-propos">À propos</a> · <a href="#mentions">Mentions légales et données</a> · <a href="#profils">Thème clair ou sombre</a> · <button type="button" class="linklike" data-share>Partager l\'application</button></p>';
+    html += '<p class="small muted foot-links"><a href="#a-propos">À propos</a> · <a href="#mentions">Mentions légales et données</a> · <a href="#profils">Thème clair ou sombre</a> · ' + (SITE.dons ? '<a href="' + esc(SITE.dons) + '" target="_blank" rel="noopener">Faire un don</a> · ' : '') + '<button type="button" class="linklike" data-share>Partager l\'application</button></p>';
     return html;
   }
   function card(href, eyebrow, title, text) { return '<a class="card" href="' + href + '"><span class="num">' + esc(eyebrow) + '</span><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></a>'; }
@@ -328,6 +329,7 @@
       }).join('') + '</tbody></table></div></section>' +
       '<p class="small muted">Rappel des trois règles de prudence : aucun signe isolé ne prouve un mensonge ; un trouble psychique n\'est pas un indice de culpabilité ; le profil oriente, il n\'accuse pas.</p>' +
       '<div class="actions noprint"><button type="button" class="btn" id="bilan-print">Imprimer le bilan</button></div>';
+    html += donBox('bilan');
     return html;
   }
   function fichePill(id) { var st = P().fiches[id]; return st === 'maitrisee' ? '<span class="pill ok">Maîtrisée</span>' : st === 'revoir' ? '<span class="pill redo">À revoir</span>' : '<span class="pill">Fiche</span>'; }
@@ -440,6 +442,7 @@
       (fc.revoir ? '<div class="actions">' + FI.filter(function (f) { return p.fiches[f.id] === 'revoir'; }).map(function (f) { return '<a class="pill redo" href="#fiche-' + f.id + '">' + esc(f.titre) + '</a>'; }).join('') + '</div>' : '') + '</section>';
     html += resultsBlock();
     html += '<p><a href="#profils">Gérer les profils, exporter ou importer ma progression</a></p>';
+    html += donBox('progression');
     return html;
   }
 
@@ -502,6 +505,13 @@
       (SITE.dons ? '<section class="panel stack"><h2>Soutenir le projet</h2><p>L\'application est gratuite et le restera. Si elle t\'est utile, tu peux soutenir son développement par un don, du montant de ton choix. Rien n\'est débloqué en échange : tout le contenu reste accessible à tous.</p><p class="small muted">Les dons sont réservés aux personnes majeures.</p><div class="actions"><a class="btn ghost" href="' + esc(SITE.dons) + '" target="_blank" rel="noopener">Faire un don</a></div></section>' : '') +
       (SITE.autres.length ? '<section class="panel stack"><h2>Nos autres applications</h2><ul class="row-list">' + SITE.autres.map(function (a) { return '<li><div><a href="' + esc(a.url) + '" target="_blank" rel="noopener"><b>' + esc(a.nom) + '</b></a><div class="small muted">' + esc(a.texte || '') + '</div></div></li>'; }).join('') + '</ul></section>' : '') +
       '<p><a href="#mentions">Mentions légales et données</a></p>';
+  }
+  function donBox(kind) {
+    if (!SITE.dons) return '';
+    var t = kind === 'bilan' ? 'Ce parcours t\'a été utile ?' : kind === 'progression' ? 'Tu avances bien !' : 'Une application gratuite, sans publicité';
+    var p = kind === 'accueil' ? 'Elle est développée bénévolement et le restera. Si elle t\'aide dans tes révisions, tu peux soutenir le projet par un petit don.' : 'L\'application est gratuite et le restera. Si elle t\'aide, tu peux soutenir son développement par un petit don.';
+    return '<section class="panel don stack no-print"><div class="don-row"><div class="stack" style="gap:4px"><h3>' + t + '</h3><p>' + p + '</p><p class="small muted">Rien n\'est débloqué en échange. Dons réservés aux personnes majeures.</p></div>' +
+      '<a class="btn don-btn" href="' + esc(SITE.dons) + '" target="_blank" rel="noopener">Soutenir le projet</a></div></section>';
   }
   function siteUrl() { return SITE.url || (location.origin + location.pathname); }
   function doShare() {

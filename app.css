@@ -383,3 +383,12 @@ table.compare th:nth-child(3), table.compare td:nth-child(3) { background: color
 /* Bloc 13 : en thème sombre, le bandeau d'accueil se détache du fond */
 :root[data-theme="dark"] .hero { border: 1px solid var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero { border: 1px solid var(--line); } }
+
+/* Bloc 15 : soutien visible */
+.don { border: 1px solid var(--gold); background: var(--gold-soft); }
+.don h3 { margin: 0; }
+.don p { margin: 0; }
+.don-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.don-row > .stack { flex: 1 1 18rem; }
+.btn.don-btn { background: var(--gold); color: #1b1607; border-color: var(--gold); font-weight: 600; white-space: nowrap; }
+@media print { .no-print { display: none !important; } }
