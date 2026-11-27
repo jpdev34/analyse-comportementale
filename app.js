@@ -3,7 +3,7 @@
    Données personnelles : localStorage, une entrée par profil, jamais touchées par une mise à jour. */
 (function () {
   'use strict';
-  var APP_VERSION = '2.5.0';
+  var APP_VERSION = '2.5.1';
   /* Réglages de publication : à remplir une fois l'adresse en ligne connue. */
   var SITE = { url: 'https://jpdev34.github.io/analyse-comportementale/', editeur: 'JPdev34', contact: 'jptdev34@gmail.com', qr: true, dons: 'https://ko-fi.com/jpdev34', autres: [] };
   var AVIS_KEY = 'acpf-avis';
@@ -835,12 +835,12 @@
         '<label class="small">Voix <select id="tts-genre"><option value="femme"' + (g === 'femme' ? ' selected' : '') + '>Femme</option><option value="homme"' + (g === 'homme' ? ' selected' : '') + '>Homme</option></select></label>' +
         '<label class="small">Vitesse <select id="tts-vit">' + [[0.8, 'Lente'], [1, 'Normale'], [1.2, 'Rapide']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
     }
-    return html + '</div>' + (tts ? '<p class="small muted" id="tts-info" aria-live="polite"></p>' : '') + '</div>';
+    return html + '</div>' + (tts ? '<p class="small muted" id="tts-info" aria-live="polite"></p>' : '<p class="small muted">L\'écoute de la fiche n\'est pas possible dans ce navigateur. Si tu as ouvert l\'appli depuis WhatsApp, Facebook ou Messenger, ouvre-la plutôt dans Chrome (Android) ou Safari (iPhone).</p>') + '</div>';
   }
   var FEM = /(amelie|amélie|audrey|aurelie|aurélie|marie|julie|hortense|denise|celine|céline|virginie|elsa|eloise|éloïse|brigitte|chantal|claire|coralie|jacqueline|josephine|léa|lea|manon|sylvie|vivienne|female|femme|woman)/i;
   var MAS = /(thomas|paul|henri|nicolas|claude|daniel|guillaume|jean|remi|rémi|yves|alain|antoine|fabrice|gerard|gérard|jerome|jérôme|louis|mathieu|maurice|olivier|male|homme|man\b)/i;
   function voixFr(genre) {
-    var all = (window.speechSynthesis.getVoices() || []).filter(function (x) { return /^fr/i.test(x.lang); });
+    var all = VOIX.filter(function (x) { return /^fr/i.test(x.lang); }).sort(function (a, b) { return (b.localService ? 1 : 0) - (a.localService ? 1 : 0); });
     var re = genre === 'homme' ? MAS : FEM, other = genre === 'homme' ? FEM : MAS;
     var hit = all.filter(function (x) { return re.test(x.name) && !other.test(x.name); })[0];
     return { voix: hit || all[0] || null, exact: !!hit };
@@ -855,7 +855,7 @@
       if (el.closest('.refs') || (el.querySelector && el.querySelector('.refs'))) return;
       parts.push(el.innerText.replace(/\s+/g, ' ').trim());
     });
-    return parts.join('. ').split(/(?<=[.!?…])\s+/).filter(function (t) { return t.replace(/[.\s]/g, ''); });
+    return parts.join('. ').replace(/([.!?…])\s+/g, '$1\u0001').split('\u0001').filter(function (t) { return t.replace(/[.\s]/g, ''); });
   }
   function bindFicheTools(id) {
     var fv = document.getElementById('fav');
@@ -866,23 +866,36 @@
     gs.onchange = reg; vs.onchange = reg;
     st.onclick = function () { stopVoix(); st.hidden = true; go.hidden = false; info.textContent = ''; };
     go.onclick = function () {
-      stopVoix();
-      var phr = ficheTexte(), choix = voixFr(gs.value), i = 0;
+      var ss = window.speechSynthesis, phr = ficheTexte(), i = 0, parti = false, garde = [];
       if (!phr.length) return;
-      info.textContent = choix.voix ? (choix.exact ? 'Voix : ' + choix.voix.name : 'Ton appareil n\'a pas de voix française « ' + gs.value + ' » : la voix disponible est ajustée (plus grave ou plus aiguë).') : 'Aucune voix française trouvée sur cet appareil : la lecture utilise la voix par défaut.';
+      chargerVoix();
+      var choix = voixFr(gs.value);
+      info.textContent = choix.voix ? (choix.exact ? 'Voix : ' + choix.voix.name : 'Ton appareil n\'a pas de voix française « ' + gs.value + ' » : la voix disponible est ajustée (plus grave ou plus aiguë).') : 'Lecture avec la voix française par défaut de ton appareil.';
       go.hidden = true; st.hidden = false;
+      function fin() { st.hidden = true; go.hidden = false; }
       function next() {
-        if (i >= phr.length) { st.hidden = true; go.hidden = false; return; }
+        if (go.hidden === false) return;
+        if (i >= phr.length) { fin(); return; }
         var u = new SpeechSynthesisUtterance(phr[i++]); u.lang = 'fr-FR'; u.rate = +vs.value;
         if (choix.voix) u.voice = choix.voix;
         if (!choix.exact) u.pitch = gs.value === 'homme' ? 0.8 : 1.2;
-        u.onend = next; u.onerror = function () { st.hidden = true; go.hidden = false; };
-        window.speechSynthesis.speak(u);
+        u.onstart = function () { parti = true; };
+        u.onend = next;
+        u.onerror = function (e) { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; if (choix.voix && !u._bis) { choix.voix = null; i--; next(); return; } fin(); aide(); };
+        garde.push(u); if (garde.length > 4) garde.shift();
+        try { ss.resume(); } catch (e) {}
+        ss.speak(u);
       }
-      next();
+      function aide() {
+        info.innerHTML = '<strong>Pas de son ?</strong> Vérifie : le volume <em>multimédia</em> de ton téléphone ; sur iPhone, que le bouton « silencieux » sur le côté est désactivé ; sur Android, Paramètres › Accessibilité › Synthèse vocale (moteur Google installé, langue français téléchargée). Ouvre aussi l\'appli dans Chrome ou Safari, pas depuis WhatsApp ou Facebook.';
+      }
+      if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(next, 250); } else next();
+      setTimeout(function () { if (!parti && go.hidden) aide(); }, 4000);
     };
   }
-  if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }
+  var VOIX = [];
+  function chargerVoix() { try { var v = window.speechSynthesis.getVoices(); if (v && v.length) VOIX = v; } catch (e) {} }
+  if ('speechSynthesis' in window) { try { chargerVoix(); if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', chargerVoix); else window.speechSynthesis.onvoiceschanged = chargerVoix; } catch (e) {} }
 
   function vFavoris() {
     var f = P().favoris, ids = Object.keys(f).filter(function (k) { return FBY[k]; });
