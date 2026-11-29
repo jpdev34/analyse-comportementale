@@ -3,7 +3,7 @@
    Données personnelles : localStorage, une entrée par profil, jamais touchées par une mise à jour. */
 (function () {
   'use strict';
-  var APP_VERSION = '2.5.1';
+  var APP_VERSION = '2.5.2';
   /* Réglages de publication : à remplir une fois l'adresse en ligne connue. */
   var SITE = { url: 'https://jpdev34.github.io/analyse-comportementale/', editeur: 'JPdev34', contact: 'jptdev34@gmail.com', qr: true, dons: 'https://ko-fi.com/jpdev34', autres: [] };
   var AVIS_KEY = 'acpf-avis';
@@ -502,6 +502,7 @@
       '<section class="panel stack"><h2>Partager l\'application</h2><p>Tu peux l\'envoyer à des amis, des camarades ou des collègues : elle est gratuite, et chacun garde sa progression sur son propre appareil.</p>' +
       (SITE.qr ? '<img src="icons/qr.png" width="180" height="180" alt="QR code qui ouvre l\'application">' : '') +
       '<div class="actions"><button type="button" class="btn" data-share>Partager</button><button type="button" class="btn ghost" data-copy>Copier le lien</button></div></section>' +
+      '<section class="panel stack no-print"><h2>Mises à jour</h2><p>L\'application se met à jour toute seule quand tu l\'ouvres avec Internet. Tu peux aussi vérifier maintenant.</p><div class="actions"><button type="button" class="btn ghost" data-upd>⟳ Vérifier les mises à jour</button></div><p class="small muted" id="upd-state" role="status">Version installée : ' + esc(APP_VERSION) + '</p></section>' +
       (SITE.dons ? '<section class="panel stack"><h2>Soutenir le projet</h2><p>L\'application est gratuite et le restera. Si elle t\'est utile, tu peux soutenir son développement par un don, du montant de ton choix. Rien n\'est débloqué en échange : tout le contenu reste accessible à tous.</p><p class="small muted">Les dons sont réservés aux personnes majeures.</p><div class="actions"><a class="btn ghost" href="' + esc(SITE.dons) + '" target="_blank" rel="noopener">Faire un don</a></div></section>' : '') +
       (SITE.autres.length ? '<section class="panel stack"><h2>Nos autres applications</h2><ul class="row-list">' + SITE.autres.map(function (a) { return '<li><div><a href="' + esc(a.url) + '" target="_blank" rel="noopener"><b>' + esc(a.nom) + '</b></a><div class="small muted">' + esc(a.texte || '') + '</div></div></li>'; }).join('') + '</ul></section>' : '') +
       '<p><a href="#mentions">Mentions légales et données</a></p>';
@@ -1196,6 +1197,7 @@
       app.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     }; });
     app.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = doCopy; });
+    app.querySelectorAll('[data-upd]').forEach(function (b) { b.onclick = checkUpdate; });
     var seen = false; try { seen = !!localStorage.getItem(AVIS_KEY) || (navigator.webdriver && !/avis=1/.test(location.search)); } catch (e) { seen = true; }
     if (!seen && !document.querySelector('.avis-bg')) {
       var w = document.createElement('div'); w.innerHTML = avisHtml(); var bg = w.firstChild; document.body.appendChild(bg);
@@ -1270,6 +1272,19 @@
     d.querySelector('button').onclick = function () { if (reg.waiting) reg.waiting.postMessage('skipWaiting'); };
     document.body.appendChild(d);
   }
+  var swReg = null;
+  function checkUpdate() {
+    var st = document.getElementById('upd-state');
+    var say = function (t) { if (st) st.textContent = t; };
+    if (!swReg) { say('Vérification impossible ici. Ouvre l\'application depuis son adresse internet.'); return; }
+    say('Vérification en cours…');
+    swReg.update().then(function () {
+      setTimeout(function () {
+        if (swReg.waiting || swReg.installing) say('Nouvelle version trouvée : l\'application va se recharger toute seule.');
+        else say('Tu as déjà la dernière version (' + APP_VERSION + ').');
+      }, 1500);
+    }).catch(function () { say('Pas de connexion : réessaie plus tard. Version installée : ' + APP_VERSION); });
+  }
   function initSW() {
     if (!('serviceWorker' in navigator) || !/^(https:|http:\/\/localhost|http:\/\/127\.0\.0\.1)/.test(location.href)) return;
     navigator.serviceWorker.register('sw.js').then(function (reg) {
@@ -1278,7 +1293,10 @@
         var w = reg.installing; if (!w) return;
         w.addEventListener('statechange', function () { if (w.state === 'installed' && navigator.serviceWorker.controller) updateBanner(reg); });
       });
+      swReg = reg;
+      reg.update().catch(function () {});
       setInterval(function () { reg.update().catch(function () {}); }, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
     }).catch(function () { /* service worker indisponible (aperçu) : l'application fonctionne en ligne */ });
     var reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (!reloading) { reloading = true; location.reload(); } });
