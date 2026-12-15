@@ -1,5 +1,5 @@
 /* Version du cache : à changer à chaque publication pour déclencher la mise à jour. */
-const VERSION = 'acpf-2.5.2';
+const VERSION = 'acpf-2.5.3';
 const SHELL = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest', './data/parcours.json', './data/fiches.json', './data/exercices.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './fonts/fonts.css', './fonts/inter-latin.woff2', './fonts/sourceserif4-latin.woff2'];
 /* Nouvelle version : elle s'installe avec des fichiers frais (pas ceux du cache du navigateur) et prend la main tout de suite. */
