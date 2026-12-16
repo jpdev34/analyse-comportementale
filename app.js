@@ -3,7 +3,7 @@
    Données personnelles : localStorage, une entrée par profil, jamais touchées par une mise à jour. */
 (function () {
   'use strict';
-  var APP_VERSION = '2.5.3';
+  var APP_VERSION = '2.5.4';
   /* Réglages de publication : à remplir une fois l'adresse en ligne connue. */
   var SITE = { url: 'https://jpdev34.github.io/analyse-comportementale/', editeur: 'JPdev34', contact: 'jptdev34@gmail.com', qr: true, dons: 'https://ko-fi.com/jpdev34', autres: [] };
   var AVIS_KEY = 'acpf-avis';
